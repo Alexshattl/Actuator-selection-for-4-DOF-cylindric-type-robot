@@ -90,7 +90,11 @@ Yaw alcanzado: -0.00°
 Yaw alcanzado: 0.00°
 
 Solución:
-Como resultado tenemos los siguientes datos: tenemos el mecanismo de 4 GDL resuelto, el error es prácticamente nulo (9,69 * 10-9), el método necesito 23 iteraciones para encontrar la solución, la configuración articular encontrada es q1 = -0,2519 rad, q2 = 78,46º, d3 = -0,08 m, q4 = -19,03º. La posición obtenida por la cinemática directa es [x,y,z] = [0,4 ;0,15 ; 0,22]. No hay singularidades, no es redundante. La variación de las coordenadas cartesianas del extremo según las articulaciones:
+Como resultado tenemos los siguientes datos: tenemos el mecanismo de 4 GDL resuelto, el error es prácticamente nulo (9,69 * 10-9), 
+el método necesito 23 iteraciones para encontrar la solución, 
+la configuración articular encontrada es q1 = -0,2519 rad, q2 = 78,46º, d3 = -0,08 m, q4 = -19,03º. 
+La posición obtenida por la cinemática directa es [x,y,z] = [0,4 ;0,15 ; 0,22]. 
+No hay singularidades, no es redundante. La variación de las coordenadas cartesianas del extremo según las articulaciones:
 
 X = L1 cos (q1)+ L2 cos (q1 + q2 ) ,  Y = L1 sin (q1)+ L2 sin (q1 + q2 ) , Z = Z0 – d3
 
@@ -100,6 +104,7 @@ La derivada de Y sobre q1: δY/δq1=L1 cos (q1)+ L2 cos (q1 + q2 )
 La derivada de Y sobre q2: δY/δq2= L2 cos (q1 + q2 )
 
 La Jacobiana del mecanismo es: 
-J(q)=δX/δq=[(δX/δq1&δX/δq2@δY/δq1&δY/δq2)]=[(- L1 sin (q1)- L2 sin (q1 + q2 )&- L2 sin (q1 + q2 )@L1 cos (q1)+ L2 cos (q1 + q2 )& L2 cos (q1 + q2 ))]
+J(q)=δX/δq=[(δX/δq1&δX/δq2@δY/δq1&δY/δq2)]=
+=[(- L1 sin (q1)- L2 sin (q1 + q2 )&- L2 sin (q1 + q2 )@L1 cos (q1)+ L2 cos (q1 + q2 )& L2 cos (q1 + q2 ))]
 
 El determinante es: det (J(q))= L1*L2*sin (q2)
