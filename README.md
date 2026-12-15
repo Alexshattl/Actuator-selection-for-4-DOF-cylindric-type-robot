@@ -74,25 +74,32 @@ Robot: (4 bodies)
    3        vertical_link        joint_3      prismatic                   link_2(2)   end_effector(4)  
    4         end_effector        joint_4       revolute            vertical_link(3)   
 --------------------
+
 Estado del solver: success
 Error de pose: 9.69e-09
 Iteraciones: 23
+
 Solución [q1(rad), q2(rad), d3(m), q4(rad)]:
    -0.2519    1.3694   -0.0800   -0.3322
 
 q1 = -14.43°, q2 = 78.46°, d3 = -0.080 m, q4 = -19.03°
 Posición alcanzada: [0.400 0.150 0.220]
+
 Yaw alcanzado: 45.00°
 Yaw alcanzado: -0.00°
 Yaw alcanzado: 0.00°
 
 Solución:
 Como resultado tenemos los siguientes datos: tenemos el mecanismo de 4 GDL resuelto, el error es prácticamente nulo (9,69 * 10-9), el método necesito 23 iteraciones para encontrar la solución, la configuración articular encontrada es q1 = -0,2519 rad, q2 = 78,46º, d3 = -0,08 m, q4 = -19,03º. La posición obtenida por la cinemática directa es [x,y,z] = [0,4 ;0,15 ; 0,22]. No hay singularidades, no es redundante. La variación de las coordenadas cartesianas del extremo según las articulaciones:
+
 X = L1 cos (q1)+ L2 cos (q1 + q2 ) ,  Y = L1 sin (q1)+ L2 sin (q1 + q2 ) , Z = Z0 – d3
+
 La derivada de X sobre q1: δX/δq1=- L1 sin (q1)- L2 sin (q1 + q2 ) 
 La derivada de X sobre q2: δX/δq2=- L2 sin (q1 + q2 )
 La derivada de Y sobre q1: δY/δq1=L1 cos (q1)+ L2 cos (q1 + q2 )
 La derivada de Y sobre q2: δY/δq2= L2 cos (q1 + q2 )
+
 La Jacobiana del mecanismo es: 
 J(q)=δX/δq=[(δX/δq1&δX/δq2@δY/δq1&δY/δq2)]=[(- L1 sin (q1)- L2 sin (q1 + q2 )&- L2 sin (q1 + q2 )@L1 cos (q1)+ L2 cos (q1 + q2 )& L2 cos (q1 + q2 ))]
+
 El determinante es: det (J(q))= L1*L2*sin (q2)
