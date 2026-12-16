@@ -98,15 +98,23 @@ la configuración articular encontrada es q1 = -0,2519 rad, q2 = 78,46º, d3 = -
 La posición obtenida por la cinemática directa es [x,y,z] = [0,4 ;0,15 ; 0,22]. 
 No hay singularidades, no es redundante. La variación de las coordenadas cartesianas del extremo según las articulaciones:
 
-X = L1 cos (q1)+ L2 cos (q1 + q2 ) ,  Y = L1 sin (q1)+ L2 sin (q1 + q2 ) , Z = Z0 – d3
+X = L1 cos (q1)+ L2 cos (q1 + q2 ) ,  
+Y = L1 sin (q1)+ L2 sin (q1 + q2 ) , 
+Z = Z0 – d3
 
-La derivada de X sobre q1: δX/δq1=- L1 sin (q1)- L2 sin (q1 + q2 ) 
-La derivada de X sobre q2: δX/δq2=- L2 sin (q1 + q2 )
-La derivada de Y sobre q1: δY/δq1=L1 cos (q1)+ L2 cos (q1 + q2 )
-La derivada de Y sobre q2: δY/δq2= L2 cos (q1 + q2 )
+La derivada de X sobre q1: 
+δX/δq1=- L1 sin (q1)- L2 sin (q1 + q2 ) 
+La derivada de X sobre q2: 
+δX/δq2=- L2 sin (q1 + q2 )
+La derivada de Y sobre q1: 
+δY/δq1=L1 cos (q1)+ L2 cos (q1 + q2 )
+La derivada de Y sobre q2: 
+δY/δq2= L2 cos (q1 + q2 )
 
 La Jacobiana del mecanismo es: 
 J(q)=δX/δq=[(δX/δq1&δX/δq2@δY/δq1&δY/δq2)]=
-=[(- L1 sin (q1)- L2 sin (q1 + q2 )&- L2 sin (q1 + q2 )@L1 cos (q1)+ L2 cos (q1 + q2 )& L2 cos (q1 + q2 ))]
+=[(- L1 sin (q1)- L2 sin (q1 + q2 )     - L2 sin (q1 + q2 )
+L1 cos (q1)+ L2 cos (q1 + q2 )           L2 cos (q1 + q2 ))]
 
-El determinante es: det (J(q))= L1*L2*sin (q2)
+El determinante es: 
+det (J(q))= L1*L2*sin (q2)
