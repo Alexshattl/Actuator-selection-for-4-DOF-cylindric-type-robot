@@ -1,6 +1,7 @@
 # Actuator-selection-for-4-DOF-cylindric-type-robot
 Analysis for worst and best configurations of a 4 DOF cylindric robot, using Matlab code
-A continuación, procedemos con los siguientes comandos. Primero, importamos el modelo de URDF. El formato de datos tiene que ser en fila.
+A continuación, procedemos con los siguientes comandos. Primero, importamos el modelo de URDF. 
+El formato de datos tiene que ser en fila.
 %% 1. Importar el modelo desde el URDF
 robot = importrobot('scara_4dof.urdf');
 robot.DataFormat = 'row';
@@ -35,7 +36,8 @@ poseObjetivo = trvec2tform(posDeseada) * orientacionDeseada;
 Resolvemos la cinemática inversa
 %% 4. Resolver IK
 [configSolucion, info] = ik('end_effector', poseObjetivo, pesos, configInicial);
-Verificamos el resultado, marcando el estado del solver, el error de pose y las iteraciones. Si el error de posición es mayor que 10-3, el punto deberá estar fuera del espacio de trabajo.
+Verificamos el resultado, marcando el estado del solver, el error de pose y las iteraciones. 
+Si el error de posición es mayor que 10-3, el punto deberá estar fuera del espacio de trabajo.
 %% 5. Verificar resultado
 fprintf('Estado del solver: %s\n', info.Status);
 fprintf('Error de pose: %.2e\n', info.PoseErrorNorm);
