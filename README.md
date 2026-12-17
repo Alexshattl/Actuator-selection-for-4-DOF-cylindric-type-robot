@@ -1,120 +1,134 @@
-# Actuator-selection-for-4-DOF-cylindric-type-robot
 Analysis for worst and best configurations of a 4 DOF cylindric robot, using Matlab code
-A continuación, procedemos con los siguientes comandos. Primero, importamos el modelo de URDF. 
-El formato de datos tiene que ser en fila.
-%% 1. Importar el modelo desde el URDF
+
+Next, we proceed with the following commands. First, we import the URDF model. The data format must be row-based.
+
+matlab
+%% 1. Import the model from the URDF
 robot = importrobot('scara_4dof.urdf');
 robot.DataFormat = 'row';
 
-Mostramos la estructura detallada y los parámetros de objetos complejos en la ventana de comandos.
-showdetails(robot);   % Verifica nombres de links y límites de articulaciones
+We display the detailed structure and the parameters of complex objects in the command window.
 
-Después, aplicamos la cinemática inversa al robot.
-%% 2. Solucionador de cinemática inversa
+matlab
+showdetails(robot); % Check link names and joint limits
+
+Then, we apply inverse kinematics to the robot.
+
+matlab
+%% 2. Inverse kinematics solver
 ik = inverseKinematics('RigidBodyTree', robot);
 
-Aplicamos los grados de libertad de inclinación (alabeo, cabeceo, guiñada) y los ejes cartesianos (x, y, z).
-% Pesos [Roll Pitch Yaw X Y Z]
-% SCARA 4 GDL: solo controla Yaw y posición XYZ
+We set the orientation degrees of freedom (roll, pitch, yaw) and the Cartesian axes (x, y, z).
+
+matlab
+% Weights [Roll Pitch Yaw X Y Z]
+% 4 DOF SCARA: only controls Yaw and XYZ position
 pesos = [0 0 1 1 1 1];
 
-Devolvemos la configuración inicial del robot.
+We return the robot's initial configuration.
+
+matlab
 configInicial = homeConfiguration(robot);
 
+X, Y, Z position of the desired pose and a 45° yaw angle.
 
- Posición X,Y,Z de la pose deseada y ángulo 45º de la guiñada.
-%% 3. Pose deseada
-posDeseada = [0.40, 0.15, 0.22];          % X, Y, Z [m]
+matlab
+%% 3. Desired pose
+posDeseada = [0.40, 0.15, 0.22]; % X, Y, Z [m]
 yawDeseado = deg2rad(45);
 
-Convierte un conjunto de ángulos de Euler en una matriz de transformación homogénea de 4x4 que representa una rotación pura en el espacio 3D.
+Converts a set of Euler angles into a 4x4 homogeneous transformation matrix representing a pure rotation in 3D space.
+
+matlab
 orientacionDeseada = eul2tform([yawDeseado, 0, 0], 'ZYX');
 
-Convertir un vector de traslación 3D en una matriz de transformación homogénea de 4x4
+Converts a 3D translation vector into a 4x4 homogeneous transformation matrix.
+
+matlab
 poseObjetivo = trvec2tform(posDeseada) * orientacionDeseada;
 
-Resolvemos la cinemática inversa
-%% 4. Resolver IK
+We solve the inverse kinematics.
+
+matlab
+%% 4. Solve IK
 [configSolucion, info] = ik('end_effector', poseObjetivo, pesos, configInicial);
-Verificamos el resultado, marcando el estado del solver, el error de pose y las iteraciones. 
-Si el error de posición es mayor que 10-3, el punto deberá estar fuera del espacio de trabajo.
-%% 5. Verificar resultado
-fprintf('Estado del solver: %s\n', info.Status);
-fprintf('Error de pose: %.2e\n', info.PoseErrorNorm);
-fprintf('Iteraciones: %d\n', info.Iterations);
+
+We verify the result, reporting the solver status, the pose error and the number of iterations. If the pose error is greater than 10⁻³, the point must be outside the workspace.
+
+matlab
+%% 5. Verify result
+fprintf('Solver status: %s\n', info.Status);
+fprintf('Pose error: %.2e\n', info.PoseErrorNorm);
+fprintf('Iterations: %d\n', info.Iterations);
 
 if info.PoseErrorNorm > 1e-3
-    warning('La solución no converge: el punto puede estar fuera del espacio de trabajo.');
+    warning('The solution does not converge: the point may be outside the workspace.');
 end
-disp('Solución [q1(rad), q2(rad), d3(m), q4(rad)]:');
+disp('Solution [q1(rad), q2(rad), d3(m), q4(rad)]:');
 disp(configSolucion);
 fprintf('q1 = %.2f°, q2 = %.2f°, d3 = %.3f m, q4 = %.2f°\n', ...
     rad2deg(configSolucion(1)), rad2deg(configSolucion(2)), ...
     configSolucion(3), rad2deg(configSolucion(4)));
 
+We check the positions and yaw reached by the robot using the transform for this robot configuration.
 
-Comprobamos las posiciones y la guiñada (yaw) alcanzadas por el robot con la Transformada en esta configuración del robot.
-%% 6. Comprobar con cinemática directa
+matlab
+%% 6. Check with forward kinematics
 T = getTransform(robot, configSolucion, 'end_effector');
-fprintf('Posición alcanzada: [%.3f %.3f %.3f]\n', T(1:3,4));
-fprintf('Yaw alcanzado: %.2f°\n', rad2deg(tform2eul(T, 'ZYX')));
+fprintf('Reached position: [%.3f %.3f %.3f]\n', T(1:3,4));
+fprintf('Reached yaw: %.2f°\n', rad2deg(tform2eul(T, 'ZYX')));
 
-Visualizamos la configuración del robot
-%% 7. Visualizar
+We visualize the robot configuration.
+
+matlab
+%% 7. Visualize
 figure;
 show(robot, configSolucion);
 hold on;
 plot3(posDeseada(1), posDeseada(2), posDeseada(3), 'r*', 'MarkerSize', 12);
-title('SCARA - Solución IK');
->> Ejercicio1
---------------------
+title('SCARA - IK Solution');
+Exercise 1
 Robot: (4 bodies)
- Idx            Body Name     Joint Name     Joint Type            Parent Name(Idx)   Children Name(s)
- ---            ---------     ----------     ----------            ----------------   ----------------
-   1               link_1        joint_1       revolute                base_link(0)   link_2(2)  
-   2               link_2        joint_2       revolute                   link_1(1)   vertical_link(3)  
-   3        vertical_link        joint_3      prismatic                   link_2(2)   end_effector(4)  
-   4         end_effector        joint_4       revolute            vertical_link(3)   
---------------------
+Idx  Body Name       Joint Name  Joint Type  Parent Name(Idx)  Children Name(s)
+1    link_1          joint_1     revolute    base_link(0)      link_2(2)
+2    link_2          joint_2     revolute    link_1(1)         vertical_link(3)
+3    vertical_link   joint_3     prismatic   link_2(2)         end_effector(4)
+4    end_effector    joint_4     revolute    vertical_link(3)
+Solver status: success
+Pose error: 9.69e-09
+Iterations: 23
 
-Estado del solver: success
-Error de pose: 9.69e-09
-Iteraciones: 23
-
-Solución [q1(rad), q2(rad), d3(m), q4(rad)]:
+Solution [q1(rad), q2(rad), d3(m), q4(rad)]:
    -0.2519    1.3694   -0.0800   -0.3322
 
 q1 = -14.43°, q2 = 78.46°, d3 = -0.080 m, q4 = -19.03°
-Posición alcanzada: [0.400 0.150 0.220]
+Reached position: [0.400 0.150 0.220]
 
-Yaw alcanzado: 45.00°
-Yaw alcanzado: -0.00°
-Yaw alcanzado: 0.00°
+Reached yaw: 45.00°
+Reached yaw: -0.00°
+Reached yaw: 0.00°
 
-Solución:
-Como resultado tenemos los siguientes datos: tenemos el mecanismo de 4 GDL resuelto, el error es prácticamente nulo (9,69 * 10-9), 
-el método necesito 23 iteraciones para encontrar la solución, 
-la configuración articular encontrada es q1 = -0,2519 rad, q2 = 78,46º, d3 = -0,08 m, q4 = -19,03º. 
-La posición obtenida por la cinemática directa es [x,y,z] = [0,4 ;0,15 ; 0,22]. 
-No hay singularidades, no es redundante. La variación de las coordenadas cartesianas del extremo según las articulaciones:
+Solution: We obtained the following results: the 4 DOF mechanism is solved; the error is practically zero (9.69 × 10⁻⁹); the method needed 23 iterations to find the solution; and the joint configuration found is q1 = -0.2519 rad, q2 = 78.46°, d3 = -0.08 m, q4 = -19.03°. The position obtained from forward kinematics is [x, y, z] = [0.4, 0.15, 0.22]. There are no singularities, and the mechanism is not redundant.
 
-X = L1 cos (q1)+ L2 cos (q1 + q2 ) ,  
-Y = L1 sin (q1)+ L2 sin (q1 + q2 ) , 
-Z = Z0 – d3
+The variation of the end-effector Cartesian coordinates as a function of the joints:
 
-La derivada de X sobre q1: 
-δX/δq1=- L1 sin (q1)- L2 sin (q1 + q2 ) 
-La derivada de X sobre q2: 
-δX/δq2=- L2 sin (q1 + q2 )
-La derivada de Y sobre q1: 
-δY/δq1=L1 cos (q1)+ L2 cos (q1 + q2 )
-La derivada de Y sobre q2: 
-δY/δq2= L2 cos (q1 + q2 )
+X = L₁ cos(q₁) + L₂ cos(q₁ + q₂),
+Y = L₁ sin(q₁) + L₂ sin(q₁ + q₂),
+Z = Z₀ − d₃
 
-La Jacobiana del mecanismo es: 
-J(q)=δX/δq=[(δX/δq1&δX/δq2@δY/δq1&δY/δq2)]=
-=[(- L1 sin (q1)- L2 sin (q1 + q2 )     - L2 sin (q1 + q2 )
-L1 cos (q1)+ L2 cos (q1 + q2 )           L2 cos (q1 + q2 ))]
+Derivative of X with respect to q₁: ∂X/∂q₁ = −L₁ sin(q₁) − L₂ sin(q₁ + q₂)
+Derivative of X with respect to q₂: ∂X/∂q₂ = −L₂ sin(q₁ + q₂)
+Derivative of Y with respect to q₁: ∂Y/∂q₁ = L₁ cos(q₁) + L₂ cos(q₁ + q₂)
+Derivative of Y with respect to q₂: ∂Y/∂q₂ = L₂ cos(q₁ + q₂)
 
-El determinante es: 
-det (J(q))= L1*L2*sin (q2)
+The Jacobian of the mechanism is:
+
+J(q) = ∂X/∂q =
+| ∂X/∂q₁ ∂X/∂q₂ |
+| ∂Y/∂q₁ ∂Y/∂q₂ |
+
+=
+| −L₁ sin(q₁) − L₂ sin(q₁ + q₂) −L₂ sin(q₁ + q₂) |
+| L₁ cos(q₁) + L₂ cos(q₁ + q₂) L₂ cos(q₁ + q₂) |
+
+The determinant is: det(J(q)) = L₁L₂ sin(q₂)
