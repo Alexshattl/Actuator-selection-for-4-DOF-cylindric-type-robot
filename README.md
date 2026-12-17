@@ -1,62 +1,62 @@
 Analysis for worst and best configurations of a 4 DOF cylindric robot, using Matlab code
 
-Next, we proceed with the following commands. First, we import the URDF model. The data format must be row-based.
+Next, we proceed with the following commands. First, we import the URDF model. The data format must be row-based. -> 
 
-matlab
-%% 1. Import the model from the URDF
+matlab -> 
+%% 1. Import the model from the URDF -> 
 robot = importrobot('scara_4dof.urdf');
 robot.DataFormat = 'row';
 
-We display the detailed structure and the parameters of complex objects in the command window.
+We display the detailed structure and the parameters of complex objects in the command window. -> 
 
-matlab
+matlab -> 
 showdetails(robot); % Check link names and joint limits
 
 Then, we apply inverse kinematics to the robot.
 
-matlab
-%% 2. Inverse kinematics solver
+matlab -> 
+%% 2. Inverse kinematics solver -> 
 ik = inverseKinematics('RigidBodyTree', robot);
 
-We set the orientation degrees of freedom (roll, pitch, yaw) and the Cartesian axes (x, y, z).
+We set the orientation degrees of freedom (roll, pitch, yaw) and the Cartesian axes (x, y, z). -> 
 
-matlab
-% Weights [Roll Pitch Yaw X Y Z]
-% 4 DOF SCARA: only controls Yaw and XYZ position
+matlab -> 
+% Weights [Roll Pitch Yaw X Y Z] -> 
+% 4 DOF SCARA: only controls Yaw and XYZ position -> 
 pesos = [0 0 1 1 1 1];
 
-We return the robot's initial configuration.
+We return the robot's initial configuration. -> 
 
-matlab
+matlab -> 
 configInicial = homeConfiguration(robot);
 
-X, Y, Z position of the desired pose and a 45° yaw angle.
+X, Y, Z position of the desired pose and a 45° yaw angle. -> 
 
-matlab
-%% 3. Desired pose
+matlab -> 
+%% 3. Desired pose -> 
 posDeseada = [0.40, 0.15, 0.22]; % X, Y, Z [m]
 yawDeseado = deg2rad(45);
 
-Converts a set of Euler angles into a 4x4 homogeneous transformation matrix representing a pure rotation in 3D space.
+Converts a set of Euler angles into a 4x4 homogeneous transformation matrix representing a pure rotation in 3D space. -> 
 
-matlab
+matlab -> 
 orientacionDeseada = eul2tform([yawDeseado, 0, 0], 'ZYX');
 
-Converts a 3D translation vector into a 4x4 homogeneous transformation matrix.
+Converts a 3D translation vector into a 4x4 homogeneous transformation matrix. -> 
 
-matlab
-poseObjetivo = trvec2tform(posDeseada) * orientacionDeseada;
+matlab -> 
+poseObjetivo = trvec2tform(posDeseada) * orientacionDeseada; 
 
 We solve the inverse kinematics.
 
-matlab
-%% 4. Solve IK
+matlab -> 
+%% 4. Solve IK -> 
 [configSolucion, info] = ik('end_effector', poseObjetivo, pesos, configInicial);
 
-We verify the result, reporting the solver status, the pose error and the number of iterations. If the pose error is greater than 10⁻³, the point must be outside the workspace.
+We verify the result, reporting the solver status, the pose error and the number of iterations. If the pose error is greater than 10⁻³, the point must be outside the workspace. -> 
 
-matlab
-%% 5. Verify result
+matlab -> 
+%% 5. Verify result -> 
 fprintf('Solver status: %s\n', info.Status);
 fprintf('Pose error: %.2e\n', info.PoseErrorNorm);
 fprintf('Iterations: %d\n', info.Iterations);
@@ -70,18 +70,18 @@ fprintf('q1 = %.2f°, q2 = %.2f°, d3 = %.3f m, q4 = %.2f°\n', ...
     rad2deg(configSolucion(1)), rad2deg(configSolucion(2)), ...
     configSolucion(3), rad2deg(configSolucion(4)));
 
-We check the positions and yaw reached by the robot using the transform for this robot configuration.
+We check the positions and yaw reached by the robot using the transform for this robot configuration. -> 
 
-matlab
-%% 6. Check with forward kinematics
+matlab -> 
+%% 6. Check with forward kinematics -> 
 T = getTransform(robot, configSolucion, 'end_effector');
 fprintf('Reached position: [%.3f %.3f %.3f]\n', T(1:3,4));
 fprintf('Reached yaw: %.2f°\n', rad2deg(tform2eul(T, 'ZYX')));
 
-We visualize the robot configuration.
+We visualize the robot configuration. -> 
 
-matlab
-%% 7. Visualize
+matlab -> 
+%% 7. Visualize -> 
 figure;
 show(robot, configSolucion);
 hold on;
